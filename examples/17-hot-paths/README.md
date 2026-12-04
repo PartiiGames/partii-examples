@@ -36,8 +36,23 @@ runner, its fetcher and `ptsc.wasm`, all from Partii's CDN and all sha256 checke
 
 ## Numbers
 
-Pending: the measured table (Chrome's JIT vs ptsc Wasm and native) from Partii's farm, with the gate
-written before the data.
+Frame time (256 paths on 512 x 512), compiled vs Chrome's JIT, the same file:
+
+| Route | Threads | Chrome's JIT | Compiled | Compiled is |
+|---|---|---|---|---|
+| ptsc Wasm (same page) | 1 | 46.0 ms | 34.3 ms | 1.34x faster |
+| ptsc Wasm (same page) | 6 | 9.41 ms | 7.05 ms | 1.33x faster |
+| ptsc native C | 1 | 46.1 ms | 35.6 ms | 1.30x faster |
+| ptsc native C | 6 | 9.38 ms | 7.09 ms | 1.32x faster |
+
+The figures are the median frame in headless Chromium 159 (Playwright) on a 12-CPU Linux box, with
+12 paired ABBA rounds per row. Native is clang 18 `-O3`, baseline x86-64, against the page's JIT on
+the same box. Compiled was faster in 12 of 12 rounds in every row, with the same hash everywhere.
+This is Partii's farm job d8f16563, 2026-12-04. The 1-minute load average was 0.40 and 0.97 at the start.
+
+Why only about 1.3x: A* spends its time on the heap's branches, which depend on the data, and on
+loading the cost and stamp arrays. Chrome's JIT already compiles that well, and native C does no
+better than Wasm. Loops like Partii's falling sand gain more (2-4x).
 
 | File | What |
 |---|---|
