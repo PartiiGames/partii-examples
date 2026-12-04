@@ -17,7 +17,9 @@ npm run crowd -- wasm 6 20000 600   # Node: route, threads, agents, steps
 npm run bench   # headless Chromium, JS vs Wasm in ABBA rounds (needs a quiet machine)
 ```
 
-`npm run hot` fetches the pinned ptsc (`ptsc/`, from Partii's CDN, sha256 checked) and compiles
+`npm run hot` runs `get-ptsc.mjs`, which installs the pinned ptsc into `ptsc/` (gitignored): the Node
+runner, its fetcher and `ptsc.wasm`, all from Partii's CDN and all sha256 checked. A new ptsc is a new
+`VERSION` and new hashes in `get-ptsc.mjs`. Then it compiles
 `src/crowd.hot.ts` into `src/hot/`: the plain JS, the Wasm and the shim that loads it.
 
 ## Numbers

@@ -5,7 +5,7 @@
   "scripts": {
     "sdk": "node get-sdk.mjs",
     "sdk:update": "node get-sdk.mjs --update",
-    "hot": "node ptsc/fetch-ptsc-wasm.mjs && node ptsc/ptsc.mjs src/crowd.hot.ts src/hot.d.ts --out src/hot",
+    "hot": "node get-ptsc.mjs && node ptsc/ptsc.mjs src/crowd.hot.ts src/hot.d.ts --out src/hot",
     "predev": "node get-sdk.mjs && npm run hot",
     "dev": "vite --mode staging",
     "prebuild": "node get-sdk.mjs && npm run hot",
