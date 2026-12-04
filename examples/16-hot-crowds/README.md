@@ -24,7 +24,21 @@ npm run bench   # headless Chromium, JS vs Wasm in ABBA rounds (needs a quiet ma
 
 Step time of the simulation, compiled (ptsc Wasm) vs Chrome's JIT on the same page, the same file:
 
-PENDING (measured on Linux, headless Chromium, paired rounds; filled in from the gate's run)
+| Crowd | Threads | Chrome's JIT | ptsc Wasm | Compiled is |
+|---|---|---|---|---|
+| 20,000 agents, 256 x 256 | 1 | 6.80 ms | 5.46 ms | 1.25x faster |
+| 20,000 agents, 256 x 256 | 6 | 1.87 ms | 1.45 ms | 1.29x faster |
+| 50,000 agents, 160 x 160 (dense) | 1 | 32.1 ms | 23.9 ms | 1.34x faster |
+| 50,000 agents, 160 x 160 (dense) | 6 | 6.86 ms | 4.91 ms | 1.40x faster |
+
+Median step time, headless Chromium 159 (Playwright) on a 12-CPU Linux box, 12 paired rounds per
+row in ABBA order; Wasm was faster in 12 of 12 rounds in every row, with the same hash on both
+routes. Partii's farm job e79945b3, 2026-12-04; the 1-minute load average was 0.98 and 0.88 at the
+start (each run aborts above 1).
+
+Why only about 1.3x: most of a step is reading neighbours' positions, which waits on memory the
+same way in Wasm and in the JIT (TRAPS.md 7). The flow-field rebuilds, pure integer work, run about
+2.9x faster compiled. Loops like Partii's falling sand gain more (2-4x).
 
 | File | What |
 |---|---|
