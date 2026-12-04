@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Hot } from "../src/world.ts";
 
-const HOT = fileURLToPath(new URL("../hot/", import.meta.url));
+const HOT = fileURLToPath(new URL("../src/hot/", import.meta.url));
 
 /** The module's heapBase without loading it (the manifest). */
 export function heapBase(route: string): number {

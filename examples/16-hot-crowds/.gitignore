@@ -1,2 +1,6 @@
-hot/
+src/hot/
 node_modules/
+partii-sdk/
+dist/
+dist-prod/
+ptsc/ptsc.wasm
