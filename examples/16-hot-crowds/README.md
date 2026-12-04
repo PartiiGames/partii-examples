@@ -66,7 +66,7 @@ same memory wall: native gains a little more than Wasm, not the 2-4x of the fall
 | `src/world.ts` | The memory layout (handles above the module's `heapBase`), views, phases. |
 | `src/team.ts` | The thread team: a leader and helpers on one control word (Atomics). |
 | `src/leader.ts`, `src/helper.ts` | The page's workers. |
-| `src/load.ts` | Picks the route: crowd.hot.ts as JS, or ptsc's shim. |
+| `src/load.ts` | Picks the route: crowd.hot.ts as JS, or ptsc's shim (with the SIMD twin, `.shared.simd.wasm`, where ptsc made one and the browser runs Wasm SIMD). |
 | `bench/run.ts`, `bench/chrome.mjs` | Node and Chromium runs (`CROWD_ROUTES=js,native` for native). |
 | `native/` | The native build: `build.sh` (ptsc's C) and the threaded driver. |
 
