@@ -24,6 +24,7 @@ Made for coding agents first, people too. MIT licensed.
 | [15-hlab](examples/15-hlab) | A generated human on three.js walking and running with WASD (hlab) |
 | [16-hot-crowds](examples/16-hot-crowds) | A heavy loop (crowds, pathfinding) compiled to Wasm with Partii Hot TS, threaded, the same results as the JS |
 | [17-hot-paths](examples/17-hot-paths) | A* for many units a frame in Partii Hot TS: plain JS, compiled Wasm or native C, threaded, the same results |
+| [18-hot-particles](examples/18-hot-particles) | Particles in Partii Hot TS, 4x Chrome's JIT: plain JS, compiled Wasm (SIMD) or native C, the same results |
 
 ## Use one
 
