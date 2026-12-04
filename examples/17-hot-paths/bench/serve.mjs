@@ -23,5 +23,5 @@ export function serve(port = 0) {
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const srv = await serve(Number(process.argv[2] ?? 5173));
-  console.log(`http://127.0.0.1:${srv.address().port}/  (?route=js|wasm&threads=N&agents=N, ?bench)`);
+  console.log(`http://127.0.0.1:${srv.address().port}/  (?route=js|wasm&threads=N&queries=N, ?bench)`);
 }
