@@ -1,33 +1,24 @@
-# Traps: a crowd in Hot TS
+# Traps: pathfinding in Hot TS
 
-Things that failed for us, mostly without an error.
+Things that failed for us, mostly without an error. Example 16's TRAPS.md has the general ones
+(threads need `npm run serve`, `++` only on locals, `(a / b) | 0`, `heapBase`, posting views).
 
-1. **`npm run dev` has no threads.** SharedArrayBuffer needs a cross-origin-isolated page (COOP +
-   COEP headers), and the Vite dev server here doesn't send them. The page says so and stops. Use
-   `npm run serve` (it builds, then bench/serve.mjs sends both headers).
+1. **Clearing the search arrays between queries costs more than the search.** A 512 x 512 grid
+   is 262,144 tiles, and a local query looks at a few thousand. Stamp each tile with the search's
+   number instead (`stamp[u] === 2 * gen` means seen, `2 * gen + 1` closed). The number must grow
+   across frames on each thread (`frame * queries + q + 1`), and 0 is never one, since memory starts zeroed.
 
-2. **Hot TS rejects `a[i]++` and `count[t]++`.** `++`/`--` only work on local variables. Write
-   `a[i] = a[i] + 1`. ptsc prints the file:line.
+2. **Ties in the heap must be broken the same way everywhere.** Equal f-scores popped in a
+   different order give a different (equally short) path, and the hash differs. The heap compares
+   (key, tile), so the order is fixed.
 
-3. **`/` between integers is an error in Hot TS.** Write `(a / b) | 0`. In JS a bare `/` makes a
-   fraction, which compiled code can't follow.
+3. **Integer division in the heuristic was 7% of the time.** Computing `(tile / W) | 0` for every
+   neighbour cost the same in JS, Wasm and C. The search keeps each tile's (x, y) instead: one
+   division per expanded tile, none per neighbour. Every route got about 20% faster, with the same hash.
 
-4. **A helper thread that reads the barrier's counter after saying "ready" can miss the first
-   step.** Then the run hangs: the leader waits for a helper that is waiting for the next step.
-   Helpers start from generation 0 (src/team.ts); the hang only showed at 4+ threads, some runs.
+4. **Random start and goal anywhere on a big grid is not a game's workload.** Paths across the whole
+   map expand most of it and take seconds a frame. Real move orders are local, so goals here are
+   within 48 tiles of the start (`REACH`).
 
-5. **The game's arrays must start above the module's `heapBase`.** The compiled module keeps its
-   constant tables below it. Read it from the shim (`heapBase`), not a hard-coded 1024: ptsc versions
-   can move it.
-
-6. **Post the Memory and handles to workers, never typed-array views.** Each thread makes its own
-   views from its own `memory.buffer` (src/world.ts `views`). A view posted with its memory can
-   arrive as a separate copy in some browsers, and the shim then refuses it.
-
-7. **Compiled isn't automatically faster when the loop waits on memory.** Reading neighbours'
-   positions through an index (`px[slots[s]]`) costs the same in Wasm and in Chrome's JIT: both wait
-   for the cache. Copying positions into grid order once a step (`bin` writes `bx`, `by`) made the
-   dense crowd 1.37x faster compiled, and the plain JS faster too.
-
-8. **The page must not depend on Partii being configured.** With no `.env.staging` (a copy without
-   dotfiles), `createPartii()` throws. The crowd runs anyway; the guest sign-in is wrapped.
+5. **The heap can run out.** It holds 2 x W x H entries per thread. A search that fills it answers
+   `HEAP_FULL` (cost -2), the same in every engine, instead of writing past it.

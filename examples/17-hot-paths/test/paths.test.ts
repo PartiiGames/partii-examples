@@ -12,7 +12,7 @@ import { serve } from "../bench/serve.mjs";
 import { createPartii, envConfig, memoryKV } from "../src/partii";
 
 // 64 queries a frame on 128 x 128, 60 frames (the doors flip once), seed 20261204.
-const HASH = "00000000"; // TODO golden
+const HASH = "5e1c8f7a";
 const run = (route: string, threads: number) =>
   JSON.parse(
     execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "bench/run.ts", route, String(threads), "64", "60", "128", "128"], { encoding: "utf8", timeout: 60_000 })

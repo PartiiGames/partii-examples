@@ -122,6 +122,17 @@
       "path": "examples/16-hot-crowds",
       "test": "cd examples/16-hot-crowds && npm install && npm test",
       "status": "tested"
+    },
+    {
+      "id": "17-hot-paths",
+      "title": "Pathfinding (A*) for many units in Partii Hot TS: one file, plain JS, compiled Wasm or native C, threads",
+      "tags": ["hot-ts", "ptsc", "wasm", "native", "c", "threads", "sharedarraybuffer", "pathfinding", "a-star", "astar", "rts", "binary-heap", "performance", "determinism"],
+      "when": "Many units asking for paths each frame on a big weighted grid (an RTS move order, tower defense) that should run compiled and threaded, with the same results as the JavaScript.",
+      "language": "typescript",
+      "engine": "web (Partii Hot TS, ptsc)",
+      "path": "examples/17-hot-paths",
+      "test": "cd examples/17-hot-paths && npm install && npm test",
+      "status": "tested"
     }
   ]
 }
