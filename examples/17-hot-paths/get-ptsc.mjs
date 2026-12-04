@@ -15,10 +15,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const VERSION = "0.1.0-32b9430f";
+const VERSION = "0.1.0-6ee2f344";
 const FILES = {
   "ptsc.mjs": "38a4176b5f0d4db154216f36e7ca334a85d2bb43ade5b48614f689f35c9c9294",
-  "fetch-ptsc-wasm.mjs": "1f59ea8da6bbf4ffef86394f61d0b9133648fd349da2d50ef2a689bbbe8854c2",
+  "fetch-ptsc-wasm.mjs": "00f14ec7097d123d1697992fd593ba80b76a9478316473f7d15e9ae8e64c5e90",
 };
 const CDN = `https://api.partii.games/_partii/ptsc/${VERSION}/`;
 const dir = join(dirname(fileURLToPath(import.meta.url)), "ptsc");
