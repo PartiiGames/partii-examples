@@ -133,6 +133,17 @@
       "path": "examples/17-hot-paths",
       "test": "cd examples/17-hot-paths && npm install && npm test",
       "status": "tested"
+    },
+    {
+      "id": "18-hot-particles",
+      "title": "Particles in Partii Hot TS, 4x Chrome's JIT: one file, plain JS, compiled Wasm (SIMD) or native C, exact",
+      "tags": ["hot-ts", "ptsc", "wasm", "simd", "native", "c", "particles", "simulation", "structure-of-arrays", "soa", "fixed-point", "performance", "determinism"],
+      "when": "A per-element update over big arrays (particles, bullets, any structure-of-arrays integrate step) that should run several times faster than JavaScript, with the same results.",
+      "language": "typescript",
+      "engine": "web (Partii Hot TS, ptsc)",
+      "path": "examples/18-hot-particles",
+      "test": "cd examples/18-hot-particles && npm install && npm test",
+      "status": "tested"
     }
   ]
 }
