@@ -48,7 +48,8 @@ Frame time (256 paths on 512 x 512), compiled vs Chrome's JIT, the same file:
 The figures are the median frame in headless Chromium 159 (Playwright) on a 12-CPU Linux box, with
 12 paired ABBA rounds per row. Native is clang 18 `-O3`, baseline x86-64, against the page's JIT on
 the same box. Compiled was faster in 12 of 12 rounds in every row, with the same hash everywhere.
-This is Partii's farm job d8f16563, 2026-12-04. The 1-minute load average was 0.40 and 0.97 at the start.
+This is Partii's farm job d8f16563, 2026-12-04. The 1-minute load average was 0.40 and 0.97 at the start (each run aborts above 1) and 1.9-2.0
+at the end; the start was clean, so the run stands.
 
 Why only about 1.3x: A* spends its time on the heap's branches, which depend on the data, and on
 loading the cost and stamp arrays. Chrome's JIT already compiles that well, and native C does no
