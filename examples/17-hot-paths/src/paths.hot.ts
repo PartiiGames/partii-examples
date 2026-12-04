@@ -95,18 +95,31 @@ function open(c: i32): bool {
   return c !== WALL && c !== DOOR_SHUT;
 }
 
-/** The frame's Q queries (from, to as tile indices on open tiles), by `seed` and `frame`. */
+/** How far a query's goal may be from its start, in tiles on each axis (a unit's move order: a screen or two). */
+export const REACH: i32 = 48;
+
+/** A random open tile, from hash `r`, within REACH of (cx, cy) (the whole grid when cx < 0). */
+function pick(grid: Uint8Array, W: i32, H: i32, r0: u32, cx: i32, cy: i32): i32 {
+  let r: u32 = r0;
+  for (;;) {
+    let x: i32 = ((r & 0xffff) % (W >>> 0)) | 0;
+    let y: i32 = ((r >>> 16) % (H >>> 0)) | 0;
+    if (cx >= 0) {
+      x = cx - REACH + (((r & 0xffff) % ((2 * REACH + 1) >>> 0)) | 0);
+      y = cy - REACH + (((r >>> 16) % ((2 * REACH + 1) >>> 0)) | 0);
+    }
+    if (x > 0 && y > 0 && x < W - 1 && y < H - 1 && open(grid[y * W + x])) return y * W + x;
+    r = mix(r, 7);
+  }
+}
+
+/** The frame's Q queries (from, to as open tiles; to within REACH of from), by `seed` and `frame`. */
 export function genQueries(grid: Uint8Array, W: i32, H: i32, seed: u32, frame: i32, Q: i32, qs: Int32Array): void {
   for (let q: i32 = 0; q < Q; q++) {
-    for (let side: i32 = 0; side < 2; side++) {
-      let r: u32 = mix(seed ^ 0x9a7b5, ((frame * Q + q) * 2 + side) >>> 0);
-      let t: i32 = (r % ((W * H) >>> 0)) | 0;
-      while (!open(grid[t])) {
-        r = mix(r, 7);
-        t = (r % ((W * H) >>> 0)) | 0;
-      }
-      qs[q * 2 + side] = t;
-    }
+    const a: i32 = pick(grid, W, H, mix(seed ^ 0x9a7b5, ((frame * Q + q) * 2) >>> 0), -1, 0);
+    const ay: i32 = (a / W) | 0;
+    qs[q * 2] = a;
+    qs[q * 2 + 1] = pick(grid, W, H, mix(seed ^ 0x9a7b5, ((frame * Q + q) * 2 + 1) >>> 0), a - ay * W, ay);
   }
 }
 
