@@ -111,6 +111,17 @@
       "path": "examples/15-hlab",
       "test": "cd examples/15-hlab && npm install && npm test",
       "status": "tested"
+    },
+    {
+      "id": "16-hot-crowds",
+      "title": "A crowd with pathfinding in Partii Hot TS: one file, plain JS or compiled Wasm, threads",
+      "tags": ["hot-ts", "ptsc", "wasm", "threads", "sharedarraybuffer", "crowd", "pathfinding", "flow-field", "bfs", "simulation", "performance", "determinism"],
+      "when": "A heavy simulation loop (crowds, pathfinding) that should run compiled and threaded, with the same results as the JavaScript.",
+      "language": "typescript",
+      "engine": "web (Partii Hot TS, ptsc)",
+      "path": "examples/16-hot-crowds",
+      "test": "cd examples/16-hot-crowds && npm install && npm test",
+      "status": "tested"
     }
   ]
 }
