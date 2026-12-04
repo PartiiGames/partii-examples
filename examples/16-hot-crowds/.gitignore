@@ -4,3 +4,4 @@ partii-sdk/
 dist/
 dist-prod/
 ptsc/
+native/out/
