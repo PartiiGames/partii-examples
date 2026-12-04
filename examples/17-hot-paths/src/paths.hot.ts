@@ -123,11 +123,9 @@ export function genQueries(grid: Uint8Array, W: i32, H: i32, seed: u32, frame: i
   }
 }
 
-/** The octile distance in cost units (admissible: every tile costs at least 1). */
-function octile(a: i32, b: i32, W: i32): i32 {
-  const ay: i32 = (a / W) | 0;
-  const by: i32 = (b / W) | 0;
-  let dx: i32 = a - ay * W - (b - by * W);
+/** The octile distance from (ax, ay) to (bx, by) in cost units (admissible: every tile costs at least 1). */
+function octile(ax: i32, ay: i32, bx: i32, by: i32): i32 {
+  let dx: i32 = ax - bx;
   let dy: i32 = ay - by;
   if (dx < 0) dx = -dx;
   if (dy < 0) dy = -dy;
@@ -179,9 +177,13 @@ function heapPop(hk: Int32Array, hv: Int32Array, n: i32): void {
 export function aStar(grid: Uint8Array, W: i32, H: i32, src: i32, dst: i32, g: Int32Array, stamp: Int32Array, from: Uint8Array, hk: Int32Array, hv: Int32Array, cap: i32, gen: i32, out: Int32Array, at: i32): void {
   const seen: i32 = gen * 2;
   const closed: i32 = seen + 1;
+  // Tiles are y * W + x; the search keeps coordinates alongside, so it never divides.
+  const sy: i32 = (src / W) | 0;
+  const dy0: i32 = (dst / W) | 0;
+  const dx0: i32 = dst - dy0 * W;
   g[src] = 0;
   stamp[src] = seen;
-  let n: i32 = heapPush(hk, hv, 0, octile(src, dst, W), src);
+  let n: i32 = heapPush(hk, hv, 0, octile(src - sy * W, sy, dx0, dy0), src);
   let expanded: i32 = 0;
   let cost: i32 = NO_PATH;
   while (n > 0) {
@@ -196,7 +198,7 @@ export function aStar(grid: Uint8Array, W: i32, H: i32, src: i32, dst: i32, g: I
       break;
     }
     const gt: i32 = g[t];
-    const ty: i32 = (t / W) | 0;
+    const ty: i32 = (t / W) | 0; // one division a tile expanded (none a neighbour)
     const tx: i32 = t - ty * W;
     for (let d: i32 = 0; d < 8; d++) {
       const nx: i32 = tx + DX[d];
@@ -219,7 +221,7 @@ export function aStar(grid: Uint8Array, W: i32, H: i32, src: i32, dst: i32, g: I
       g[u] = gu;
       stamp[u] = seen;
       from[u] = d;
-      n = heapPush(hk, hv, n, gu + octile(u, dst, W), u);
+      n = heapPush(hk, hv, n, gu + octile(nx, ny, dx0, dy0), u);
     }
   }
   // Walk the path back from dst: its length and a hash of its tiles.
