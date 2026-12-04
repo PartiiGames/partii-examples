@@ -30,7 +30,7 @@ leader.onmessage = (ev) => {
   const m = ev.data;
   if (m.t === "bench") {
     const ms: number[] = m.ms, s = [...ms].sort((a, b) => a - b), at = (f: number) => s[Math.min(s.length - 1, Math.floor(f * s.length))];
-    const out = { route, threads, ...size, steps, hash: (m.hash >>> 0).toString(16).padStart(8, "0"), p50: +at(0.5).toFixed(3), p90: +at(0.9).toFixed(3), mean: +(ms.reduce((a, b) => a + b, 0) / ms.length).toFixed(3), ua: navigator.userAgent };
+    const out = { ...size, route, threads, steps, hash: (m.hash >>> 0).toString(16).padStart(8, "0"), p50: +at(0.5).toFixed(3), p90: +at(0.9).toFixed(3), mean: +(ms.reduce((a, b) => a + b, 0) / ms.length).toFixed(3), ua: navigator.userAgent };
     console.log("CROWD_BENCH " + JSON.stringify(out));
     hud.textContent = `${route} · ${threads} thread(s) · ${size.agents} agents\n${steps} steps: median ${out.p50} ms a step\nhash ${out.hash}`;
   } else last = m;
