@@ -42,6 +42,15 @@ round passed the foreign-CPU gate. Every round was at least 2x on every route. T
 three jobs). That run used the same
 step as `src/particles.hot.ts` (a bench harness in the ptsc repo).
 
+**Built for a newer CPU.** The native numbers above use clang's default target (baseline x86-64, SSE2), which
+has no 32-bit lane multiply, so clang emulates it. Built for x86-64-v3 (AVX2: 8 lanes and a real multiply)
+with `bash native/build.sh clang -march=x86-64-v3`, the same C ran 0.036 ms at 65,536 particles
+(**8.4x faster** than Chrome's JIT) and 0.744 ms at 1,000,000 (**6.3x faster**), with the same hashes. That
+is the median over 3 more judged jobs in a row on the same box (Intel Xeon E-2236), with the same setup
+and 8/8 rounds at 2x or more in each: jobs 04b3825b, fc911e89 and 753ffe7a, 2026-12-04, at 8.28-8.45x and
+6.13-6.35x. A binary built this way runs only on CPUs with AVX2 (most x86 PCs since about 2015); ship the
+baseline build too, or pick at startup.
+
 Why so much more than the crowd (16) or A* (17), which gain 1.3-1.8x: here nothing waits on memory
 that the JIT doesn't also wait on, and the JIT spends its time on what compiled code drops (bounds
 checks on every typed-array access, no SIMD). See TRAPS.md for what keeps a loop in this class.
