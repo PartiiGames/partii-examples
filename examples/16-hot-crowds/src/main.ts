@@ -59,6 +59,12 @@ function draw() {
 }
 if (!bench) requestAnimationFrame(draw);
 
-// Partii: this device's guest (the page works offline too).
-const partii = createPartii();
-partii.ensurePlayer("Crowd watcher").catch((err) => console.warn(`Partii offline: ${errorMessage(err)}`));
+// Partii: this device's guest. The crowd doesn't depend on it: with no config or no network the
+// page runs the same and says so in the console.
+try {
+  createPartii()
+    .ensurePlayer("Crowd watcher")
+    .catch((err) => console.warn(`Partii offline: ${errorMessage(err)}`));
+} catch (err) {
+  console.warn(`Partii not configured: ${errorMessage(err)}`);
+}
