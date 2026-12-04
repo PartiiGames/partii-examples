@@ -22,6 +22,7 @@ Made for coding agents first, people too. MIT licensed.
 | [13-godot-addon](examples/13-godot-addon) | A Godot 4 web game on Partii (source: [partii-godot](https://github.com/PartiiGames/partii-godot)) |
 | [14-motionii](examples/14-motionii) | A character moved live by a motion model (NVIDIA MotionBricks on WebGPU), with a replan on every command |
 | [15-hlab](examples/15-hlab) | A generated human on three.js walking and running with WASD (hlab) |
+| [16-hot-crowds](examples/16-hot-crowds) | A heavy loop (crowds, pathfinding) compiled to Wasm with Partii Hot TS, threaded, the same results as the JS |
 
 ## Use one
 
