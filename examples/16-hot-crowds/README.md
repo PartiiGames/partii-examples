@@ -42,6 +42,24 @@ Why only about 1.3x: most of a step is reading neighbours' positions, which wait
 same way in Wasm and in the JIT (TRAPS.md 7). The flow-field rebuilds, pure integer work, run about
 2.9x faster compiled. Loops like Partii's falling sand gain more (2-4x).
 
+### Native
+
+The same file as native code: ptsc's C (`bash native/build.sh`: strict C11, `-Wall -Wextra -Werror`,
+clean with gcc and clang), run by a small threaded driver (`native/crowd-native.c`, the same phases as
+`src/team.ts`). Desktop and console exports take this route. It gives the same hashes.
+
+| Crowd | Threads | Chrome's JIT | ptsc native | Native is |
+|---|---|---|---|---|
+| 20,000 agents, 256 x 256 | 1 | 6.78 ms | 4.99 ms | 1.36x faster |
+| 20,000 agents, 256 x 256 | 6 | 1.90 ms | 1.06 ms | 1.79x faster |
+| 50,000 agents, 160 x 160 (dense) | 1 | 32.7 ms | 22.1 ms | 1.48x faster |
+| 50,000 agents, 160 x 160 (dense) | 6 | 6.85 ms | 4.24 ms | 1.62x faster |
+
+Chrome's JIT on the page against the native binary on the same 12-CPU box: clang 18 `-O3`, baseline
+x86-64, 12 paired ABBA rounds per row. Native was faster in 12 of 12 rounds in every row. Partii's
+farm job 7181571e, 2026-12-04; the 1-minute load average was 0.20 and 0.89 at the start. It's the
+same memory wall: native gains a little more than Wasm, not the 2-4x of the falling sand.
+
 | File | What |
 |---|---|
 | `src/crowd.hot.ts` | The hot code: map, gates, flow fields, the grid, the agent step, the hash. |
@@ -49,6 +67,7 @@ same way in Wasm and in the JIT (TRAPS.md 7). The flow-field rebuilds, pure inte
 | `src/team.ts` | The thread team: a leader and helpers on one control word (Atomics). |
 | `src/leader.ts`, `src/helper.ts` | The page's workers. |
 | `src/load.ts` | Picks the route: crowd.hot.ts as JS, or ptsc's shim. |
-| `bench/run.ts`, `bench/chrome.mjs` | Node and Chromium runs. |
+| `bench/run.ts`, `bench/chrome.mjs` | Node and Chromium runs (`CROWD_ROUTES=js,native` for native). |
+| `native/` | The native build: `build.sh` (ptsc's C) and the threaded driver. |
 
 Read [TRAPS.md](TRAPS.md).
