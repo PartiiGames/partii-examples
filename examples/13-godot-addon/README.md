@@ -10,7 +10,7 @@ code path fits desktop, native and web.
 It came out of porting a Godot 3 tilt-to-steer arcade game to Godot 4 and Partii. The things that
 cost the most time on that port are in [TRAPS.md](TRAPS.md).
 
-MIT licensed ([LICENSE](LICENSE)), by Partii Games. This repo is the source of truth; [partii-examples](https://github.com/PartiiGames/partii-examples) example 13 points here. Godot 4.3 or newer (tested on 4.6.1), Compatibility renderer.
+Licensed under MIT OR Apache-2.0, at your option ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE)), by Partii Games LLC. This repo is the source of truth; [partii-examples](https://github.com/PartiiGames/partii-examples) example 13 points here. Godot 4.3 or newer (tested on 4.6.1), Compatibility renderer.
 
 ## What's here
 
@@ -31,7 +31,12 @@ MIT licensed ([LICENSE](LICENSE)), by Partii Games. This repo is the source of t
 2. **Project → Project Settings → Plugins:** enable **Partii**. This adds the `Partii` autoload.
 3. **Export → Web:**
    - turn **Thread Support off** (Partii's iPhone app frame isn't cross-origin isolated);
-   - under Resources, add `addons/partii/partii-sdk.js` to **Filters to export non-resource files**.
+   - under Resources, add `addons/partii/partii-sdk.js` to **Filters to export non-resource files**;
+   - if you installed the release zip (native binaries), add
+     `addons/partii/partii.gdextension, addons/partii/bin/*` to **Filters to exclude files/folders**.
+     The web build doesn't use the native library, and without this filter Godot lists the extension
+     in the web export and the browser console shows "GDExtension dynamic library not found" errors at
+     start (harmless, but noisy). The plugin warns at export time when the filter is missing.
 4. Put a `partii.json` next to the exported `index.html` that declares the hardware you use, with the
    reason players will see (see `web/partii.json`):
    ```json
@@ -49,7 +54,7 @@ Every call that talks to Partii is awaited and returns a Dictionary: `{ok: true,
 
 | Call | What |
 |---|---|
-| `Partii.available()` | `true` on a web build with the SDK; `false` on desktop/native (the fallbacks run). |
+| `Partii.available()` | `true` on a web build with the SDK or a native build with the GDExtension; else `false` (the fallbacks run). |
 | `await Partii.configure(game, key, api := "")` | Once, at start. `api` only to point at another Partii API (staging). |
 | `await Partii.sign_in()` | `{ok, player: {id, name, guest}}`. Inside Partii (its app or partii.games): the account, no tap. Elsewhere: this device's guest, whose saves, items and scores move to the account on sign-in. |
 | `await Partii.load_slot(slot)` | `{ok, data, rev}`; `data` is `null` before the first save. Off the web: `user://partii/<slot>.json`. |
@@ -70,6 +75,25 @@ Every call that talks to Partii is awaited and returns a Dictionary: `{ok: true,
 | signal `visibility_changed(visible)` | The page was hidden or shown (the app sent to the background, another tab). |
 
 More detail, with code, is in [addons/partii/README.md](addons/partii/README.md).
+
+## Native builds (preview)
+
+`native/` is the GDExtension (Rust, over [partii-sdk](https://crates.io/crates/partii) 0.2.1) that
+brings the same calls to desktop exports. With its binaries in `addons/partii/bin/` (from the release
+zip), `Partii.backend()` is `"native"` and these work as on the web: `configure`, `sign_in` (this
+device's guest), `sign_in_with_browser` (the guest's progress merges into the account), `sign_out`,
+`load_slot` / `save_slot`, `owns`, `track`, and rooms, lobbies and Quick Play. Not yet native: `buy`,
+`unlock`, `submit_score`, `leaderboard` (they answer `unavailable`).
+
+- List your save slots in the project setting `partii/save_slots` (default `["progress"]`): they are
+  fetched at sign-in. Saves queue and retry offline; `Partii.pending_saves()` is 0 once stored.
+- A signed-in player's token is kept in the OS credential store (Keychain, Credential Manager, Secret
+  Service). `PARTII_NO_KEYCHAIN=1` turns that off (tests).
+- Builds: Linux x86_64, macOS universal (arm64 + x86_64, macOS 11+, Developer ID signed and
+  notarized), Windows x86_64 (tested on Windows 11 ARM under x64 emulation).
+- Web exports: add the exclude filter from Install step 3.
+
+Known issues are in [TRAPS.md](TRAPS.md#the-native-gdextension-rust-godot-rust).
 
 ## The demo
 
@@ -93,7 +117,7 @@ Then, with [Playwright](https://playwright.dev) installed (`npm i playwright`, o
 |---|---|---|
 | `node tests/web/motion.mjs build/web` | nothing | An Android phone and an iPhone tilted the same way give the same `gravity()`; iOS asks for permission once, from a tap. |
 | `node tests/web/frame-motion.mjs build/web` | nothing | Inside a stand-in for Partii's frame (another origin, Partii's messages): Partii is asked first, its yes reloads the frame, then iOS is asked on the next tap and tilt goes live. |
-| `node tests/web/staging.mjs build/web` | a **staging** game: `PARTII_GAME`, `PARTII_KEY`, `PARTII_API` | Guest sign-in, save and load, a score and the board, analytics accepted. Skipped without them. |
+| `node tests/web/staging.mjs build/web` | a **staging** game: `PARTII_GAME`, `PARTII_KEY`, `PARTII_API` | Guest sign-in; three saves, a load and another save; a real conflict with another device (nothing lost); a score and the board; analytics accepted. Skipped without them. |
 
 Each has a hard time cap and fails if the page stops reporting for 30 s. The demo's `?probe=1` prints
 one `PROBE {json}` console line every 250 ms with its state; the tests read those lines.
@@ -103,3 +127,5 @@ one `PROBE {json}` console line every 250 ms with its state; the tests read thos
 ```sh
 PARTII_SDK=<the Partii web SDK source, sdk/ts/src> ESBUILD=esbuild addons/partii/web/build.sh
 ```
+
+After rebuilding, regenerate the browser half's third-party notices: `PARTII_MONOREPO=<partii monorepo> tools/web-notices.sh` (writes `addons/partii/THIRD-PARTY-NOTICES.txt`).
