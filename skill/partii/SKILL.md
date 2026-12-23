@@ -117,7 +117,8 @@ guide https://partii.games/docs/GUIDE.md. Details: [references/sdk.md](reference
 - `useDefineForClassFields: true` (TS default for ES2022+) wipes `body!: Arcade.Body`-style fields:
   Phaser physics vanishes. Keep it `false`.
 - Sign in **with the guest's token** or the guest's progress stays behind; keep the new token every time.
-- Don't forget the player token on a network error; only on 401/403.
+- Only a 401 on a player call ends a sign-in (start this device's guest, once). On a 403 (`banned` too),
+  offline or a 5xx keep the player and the token, and play on; never start a guest to get around a ban.
 - Saves: no save is a 404 (not an error); always send `base_rev`; on 409 merge theirs, never re-send yours.
 - Leaderboards: submit once per run; set `--higher-is-better false` before anyone submits times.
 - Never buy for the player; unlock only what `playersItems` lists.

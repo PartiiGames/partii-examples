@@ -16,6 +16,7 @@ npm run build:prod  # production build → dist-prod/ (set .env.production first
 ```
 
 `npm test` proves: a guest signs in and stays the same player (saved token, and token lost);
+only an ended sign-in (401) starts a guest, while a ban, any other 403, a 5xx and offline keep the player;
 the analytics session is accepted with 0 dropped; an error report comes back grouped; and the
 tsconfig keeps `useDefineForClassFields: false` (it compiles a class both ways to show why).
 

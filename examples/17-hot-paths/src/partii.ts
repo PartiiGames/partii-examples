@@ -78,10 +78,12 @@ export interface Partii {
   deviceId(): string;
   token(): string | null;
   rememberToken(token: string): void;
-  forgetToken(): void;
   player(): Player | null;
   setPlayer(p: Player): void;
-  /** Signs in as this device's guest (or the account it became). Safe to call many times. */
+  /**
+   * Signs in as this device's guest (or the account it became). Safe to call many times. It throws when
+   * Partii can't be reached or says no: catch it and let the game play on.
+   */
   ensurePlayer(displayName?: string): Promise<Player>;
 }
 
@@ -110,10 +112,6 @@ export function createPartii(cfg: PartiiConfig = envConfig(), store: KV = browse
       store.set(TOKEN, token);
       api.setPlayerToken(token);
     },
-    forgetToken() {
-      store.remove(TOKEN);
-      api.setPlayerToken(undefined);
-    },
     player: () => current,
     setPlayer(p) {
       current = p;
@@ -134,13 +132,17 @@ export function createPartii(cfg: PartiiConfig = envConfig(), store: KV = browse
         current = asPlayer(me.player);
         return current;
       } catch (err) {
-        // Only a refused token is dropped. Offline (status 0) or a 5xx keeps it: forgetting it then
-        // would make a new guest and the player's progress would look lost.
-        if (!(err instanceof PartiiError) || (err.status !== 401 && err.status !== 403)) throw err;
-        self.forgetToken();
+        // Only a 401 ends a sign-in: signed out, the player is gone, or a family switched who's playing.
+        // Anything else keeps the player and the token, and the game plays on without Partii: a 403
+        // (banned, or just not allowed), offline (status 0), a 5xx. A new guest there would dodge a ban,
+        // or make the player's progress look lost.
+        if (!(err instanceof PartiiError) || err.status !== 401) throw err;
+        api.setPlayerToken(undefined);
       }
     }
-    // The same device id always lands on the same player (or the account it signed in to).
+    // The same device id always lands on the same player (or the account it signed in to). Asked once: a
+    // 401 here means the game's key is missing or revoked, so it throws, and nothing saved is deleted
+    // (the old token is only replaced by a new one).
     const made = (await api.playersGuest({ device_id: self.deviceId(), display_name: displayName })) as { player: RawPlayer; player_token: string };
     self.rememberToken(made.player_token);
     current = asPlayer(made.player);

@@ -16,11 +16,12 @@ npm run dev   # the page: a coin counter saved to the cloud
 
 `npm test` proves: a new player has no save; save/load round-trips; two devices writing the same
 slot merge instead of overwriting; a guest's 260 KB save is refused with `account_needed`
-(`save_size`); bad slot names are refused; history keeps every revision.
+(`save_size`); bad slot names are refused; history keeps every revision; one player's progress is never
+written to another's save (`test/players.test.ts`, no network).
 
 | File | What |
 |---|---|
-| `src/saves.ts` | `createSaves(partii, slot, merge)` → `load()`, `save(data)`; `mergeObjects` |
+| `src/saves.ts` | `createSaves(partii, slot, merge)` → `load()`, `save(data)`, `carryOver()`; `mergeObjects` |
 
 Write your own `merge` for real games (max of counters, union of unlocked levels, newest settings).
 Read [TRAPS.md](TRAPS.md).

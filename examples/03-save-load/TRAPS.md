@@ -6,6 +6,10 @@
   409 conflict. Send the rev you loaded or last saved.
 - **On a conflict, never re-send your stale copy.** Merge `theirs.data` into yours and save with
   `base_rev = theirs.rev`. Writing yours again blindly deletes the other device's progress.
+- **One player's progress never goes into another's save (tested).** After a sign-out, or a sign-in as
+  someone else, `save()` refuses until you `load()` the new player's. The exception is a guest whose
+  sign-in answers `merged: true`: call `carryOver()`, then save. If your game also keeps a copy on the
+  device, store it under the player's id.
 - **Guests: 256 KB per save; accounts: 2 MB (tested).** Over that, a guest gets
   `403 account_needed` with `reason: "save_size"`: offer an account ("keeps the same player"), with
   "Not now".

@@ -32,17 +32,21 @@ export interface Slot<T> {
 export function createSaves<T>(partii: Partii, slot: string, merge: Merge<T>) {
   if (!SLOT.test(slot)) throw new Error(`slot "${slot}" must be 1-64 of [A-Za-z0-9._-]`);
   let rev = 0;
+  /** Whose progress this is (a player id). It's never written to another player's save. */
+  let owner: string | null = null;
 
   async function load(): Promise<Slot<T>> {
-    await partii.ensurePlayer();
+    const { id } = await partii.ensurePlayer();
     try {
       const r = (await partii.api.savesGet(partii.cfg.game, slot)) as { save: { data: T; rev: number } };
       rev = r.save.rev;
+      owner = id;
       return { data: r.save.data, rev };
     } catch (err) {
       // 404: nothing saved yet. That is normal for a new player, not an error.
       if (err instanceof PartiiError && err.status === 404) {
         rev = 0;
+        owner = id;
         return { data: null, rev: 0 };
       }
       throw err;
@@ -51,11 +55,13 @@ export function createSaves<T>(partii: Partii, slot: string, merge: Merge<T>) {
 
   /** Writes data on top of the last rev this device saw; merges and retries once on a conflict. */
   async function save(data: T): Promise<Slot<T>> {
-    await partii.ensurePlayer();
+    const { id } = await partii.ensurePlayer();
+    owner ??= id;
     const size = JSON.stringify(data).length;
     if (size > LIMITS.accountBytes) throw new Error(`save is ${size} bytes; the limit is ${LIMITS.accountBytes}`);
     let next = data;
     for (let attempt = 0; attempt < 3; attempt++) {
+      if (partii.player()?.id !== owner) throw new Error("another player signed in: load() their save first");
       try {
         const r = (await partii.api.savesPut(partii.cfg.game, slot, { data: next, base_rev: rev })) as { save: { rev: number } };
         rev = r.save.rev;
@@ -71,5 +77,14 @@ export function createSaves<T>(partii: Partii, slot: string, merge: Merge<T>) {
     throw new Error("the save kept changing on another device; try again");
   }
 
-  return { load, save, rev: () => rev };
+  /**
+   * Call it right after a sign-in that answers `merged: true`, and only then: the guest became part of
+   * that account, so its progress goes along. The next save merges with the account's own.
+   */
+  function carryOver(): void {
+    owner = partii.player()?.id ?? null;
+    rev = 0;
+  }
+
+  return { load, save, carryOver, rev: () => rev };
 }

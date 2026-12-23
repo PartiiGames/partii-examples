@@ -5,8 +5,18 @@ Each of these failed silently for someone. The test catches the ones marked **(t
 - **`useDefineForClassFields` true wipes declared fields (tested).** TS's default for ES2022+ targets
   turns `body!: Arcade.Body` into a real field set to `undefined` after the base constructor ran.
   Phaser physics bodies vanish; no error. Keep it `false` in tsconfig.
-- **Forgetting the saved token on any error makes a new guest.** Only drop it on 401/403. Offline or a
-  5xx keeps it, or the player's progress looks lost (`src/partii.ts`).
+- **Forgetting the saved token on any error makes a new guest (tested).** What each answer means:
+
+  | Answer | Do |
+  |---|---|
+  | 401 on a player call | The sign-in ended. Start this device's guest, once (then `autoSignIn`, if you use it). |
+  | 401 from `playersGuest` | The game's key is missing or revoked. Play on without Partii; don't retry, delete nothing. |
+  | 403 `banned` | Keep the player and the token, play on locally. Never start a guest to get around it. |
+  | Any other 403 | Only that action isn't allowed. Keep the player and the token. |
+  | Offline (status 0), 5xx | Keep the player and the token; try again later. |
+
+- **A 401 in the middle of a game:** let that call fail and play on. `ensurePlayer()` sorts the sign-in
+  out at the next start; what's in memory now belongs to the player who was signed in.
 - **The device id is the guest.** Same id → same player, even with the token gone (tested). Clearing
   storage or a new id → a brand-new guest. Keep it 8–64 of `[A-Za-z0-9_-]`; anything else makes
   every analytics batch a 400.

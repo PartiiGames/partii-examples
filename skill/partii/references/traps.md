@@ -24,7 +24,13 @@ silent: nothing errored, something just didn't happen. Each example's TRAPS.md h
 
 - Sign in **with the guest's token**, or the guest's progress stays behind on the guest.
 - Every sign-in, merge and sign-out answers a **new player token**: keep it.
-- Forget a saved token only on 401/403; offline or 5xx keeps it (else a new guest, "lost" progress).
+- What a refusal means (01's `ensurePlayer`):
+  - 401 on a player call: the sign-in ended (signed out, the player is gone, a family switched players).
+    Start this device's guest with `playersGuest`, then `autoSignIn` if you use it. Once, never in a loop.
+  - 401 from `playersGuest`: the game's key is missing or revoked. Play on without Partii, delete nothing.
+  - 403 `banned`: keep the player and the token, play on locally. Never start a guest to get around it.
+  - Any other 403: only that action isn't allowed. Keep the player and the token.
+  - Offline (status 0) or a 5xx: keep them too (else a new guest, "lost" progress).
 - The device id is the guest: same id, same player. 8–64 of `[A-Za-z0-9_-]` (Partii refuses others).
 - Sign-out moves the device to a new guest; `playersGuest` with the same device id then gives that
   guest, not the account.
@@ -38,6 +44,8 @@ silent: nothing errored, something just didn't happen. Each example's TRAPS.md h
 
 - No save yet = 404. Not an error.
 - Always send `base_rev`; on `409 conflict` merge `theirs` and save at `theirs.rev`. Never re-send the stale copy.
+- Progress belongs to the player id it was made under: never write it to another player's save. Only a
+  guest's goes into an account, when the sign-in answers `merged: true` (03's `carryOver`).
 - Guests: 256 KB per save (`403 account_needed`, reason `save_size`); accounts 2 MB.
 - Slot names `^[A-Za-z0-9._-]{1,64}$`.
 
